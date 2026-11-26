@@ -46,6 +46,28 @@ export class LotService {
     );
   }
 
+  saveLaunches(lotId: number, launches: Launch[]): Observable<Lot> {
+    return of({ lotId, launches }).pipe(
+      delay(300),
+      map(({ lotId: id, launches: updatedLaunches }) => {
+        const existingLot = this.lots.find((lot) => lot.id === id);
+        if (!existingLot) {
+          throw new Error(`Lote ${id} não encontrado.`);
+        }
+
+        const updatedLot: Lot = {
+          ...existingLot,
+          launches: updatedLaunches.map((launch) => ({ ...launch })),
+          launchCount: updatedLaunches.length,
+          amount: updatedLaunches.reduce((total, launch) => total + launch.amount, 0),
+        };
+        this.lots = this.lots.map((lot) => (lot.id === id ? updatedLot : lot));
+
+        return updatedLot;
+      }),
+    );
+  }
+
   updateStatus(lotIds: number[], status: LotStatus): Observable<Lot[]> {
     return of({ lotIds: [...lotIds], status }).pipe(
       delay(300),

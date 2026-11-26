@@ -205,6 +205,100 @@ describe('LotConsultation', () => {
     expect(component.tableData()[0]).toEqual(createdLot);
   });
 
+  it('should save selected-lot launches and retain their totals after searching again', () => {
+    const updatedLaunches = [...mockLots[0].launches, { ...mockLaunches[0], id: 99, amount: 100 }];
+    const updatedLot: Lot = {
+      ...mockLots[0],
+      launches: updatedLaunches,
+      launchCount: updatedLaunches.length,
+      amount: updatedLaunches.reduce((total, launch) => total + launch.amount, 0),
+    };
+    const search = vi
+      .spyOn(lotService, 'search')
+      .mockReturnValueOnce(of(mockLots))
+      .mockReturnValue(of([updatedLot, ...mockLots.slice(1)]));
+    const saveLaunches = vi.spyOn(lotService, 'saveLaunches').mockReturnValue(of(updatedLot));
+    fixture.detectChanges();
+
+    component.selectedLots.set([mockLots[0]]);
+    const dialog = fixture.debugElement.injector.get(MatDialog);
+    vi.spyOn(dialog, 'open').mockReturnValue({
+      afterClosed: () => of(updatedLaunches),
+    } as MatDialogRef<LaunchDialogComponent, Launch[]>);
+
+    component.onIncludeLaunch();
+
+    expect(saveLaunches).toHaveBeenCalledWith(mockLots[0].id, updatedLaunches);
+    expect(search).toHaveBeenCalledTimes(2);
+    expect(component.tableData()[0]).toMatchObject({
+      id: mockLots[0].id,
+      launches: updatedLaunches,
+      launchCount: updatedLaunches.length,
+      amount: updatedLot.amount,
+    });
+  });
+
+  it('should open the launch dialog empty after saving a selected lot', () => {
+    const updatedLaunches = [...mockLots[0].launches, { ...mockLaunches[0], id: 99 }];
+    const updatedLot: Lot = {
+      ...mockLots[0],
+      launches: updatedLaunches,
+      launchCount: updatedLaunches.length,
+      amount: updatedLaunches.reduce((total, launch) => total + launch.amount, 0),
+    };
+    vi.spyOn(lotService, 'search')
+      .mockReturnValueOnce(of(mockLots))
+      .mockReturnValue(of([updatedLot, ...mockLots.slice(1)]));
+    vi.spyOn(lotService, 'saveLaunches').mockReturnValue(of(updatedLot));
+    fixture.detectChanges();
+
+    const dialog = fixture.debugElement.injector.get(MatDialog);
+    const closedWithLaunches = {
+      afterClosed: () => of(updatedLaunches),
+    } as MatDialogRef<LaunchDialogComponent, Launch[]>;
+    const closedWithoutChanges = {
+      afterClosed: () => of(undefined),
+    } as MatDialogRef<LaunchDialogComponent, Launch[]>;
+    const openDialog = vi
+      .spyOn(dialog, 'open')
+      .mockReturnValueOnce(closedWithLaunches)
+      .mockReturnValueOnce(closedWithoutChanges);
+
+    component.selectedLots.set([mockLots[0]]);
+    component.onIncludeLaunch();
+    expect(component.selectedLots()).toEqual([]);
+
+    component.onIncludeLaunch();
+
+    expect(openDialog).toHaveBeenCalledTimes(2);
+    expect(openDialog).toHaveBeenNthCalledWith(
+      2,
+      LaunchDialogComponent,
+      expect.objectContaining({ data: { initialLaunches: [] } }),
+    );
+  });
+
+  it('should report create-lot errors without changing the table', () => {
+    const search = vi.spyOn(lotService, 'search').mockReturnValue(of(mockLots));
+    vi.spyOn(lotService, 'createLot').mockReturnValue(
+      throwError(() => new Error('mock create failure')),
+    );
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    fixture.detectChanges();
+
+    const dialog = fixture.debugElement.injector.get(MatDialog);
+    vi.spyOn(dialog, 'open').mockReturnValue({
+      afterClosed: () => of([mockLaunches[0]]),
+    } as MatDialogRef<LaunchDialogComponent, Launch[]>);
+
+    component.onIncludeLaunch();
+
+    expect(component.operationError()).toBe('Não foi possível incluir o lote. Tente novamente.');
+    expect(search).toHaveBeenCalledOnce();
+    expect(component.tableData()).toEqual(mockLots);
+    consoleError.mockRestore();
+  });
+
   it('should gate single-lot actions by the exact selection count', () => {
     vi.spyOn(lotService, 'search').mockReturnValue(of(mockLots));
     const expectActionStates = (singleLotActionsDisabled: boolean): void => {

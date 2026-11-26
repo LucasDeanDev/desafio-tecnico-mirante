@@ -42,6 +42,21 @@ describe('LotService', () => {
     expect(lots).toHaveLength(21);
   });
 
+  it('should save launches and recalculate the selected lot totals', async () => {
+    const launches: Launch[] = [mockLaunches[0]];
+
+    const savedLot = await firstValueFrom(service.saveLaunches(1001, launches));
+    const [searchedLot] = await firstValueFrom(service.search({ lotIdFrom: 1001, lotIdTo: 1001 }));
+
+    expect(savedLot).toMatchObject({
+      id: 1001,
+      launches,
+      launchCount: 1,
+      amount: 1500.5,
+    });
+    expect(searchedLot).toEqual(savedLot);
+  });
+
   it('should filter lots by status "Aberto"', async () => {
     const filters: LotFilter = { status: 'Aberto' };
     const lots = await firstValueFrom(service.search(filters));

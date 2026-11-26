@@ -54,7 +54,6 @@ export class LotConsultation implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchRequests = new Subject<LotFilter>();
   private currentFilters: LotFilter = {};
-  private readonly inMemoryLaunches = signal<Launch[]>([]);
 
   filterRows: FilterRow[] = [
     {
@@ -216,7 +215,7 @@ export class LotConsultation implements OnInit {
   onIncludeLaunch(): void {
     const selectedLots = this.selectedLots();
     const targetLot = selectedLots.length === 1 ? selectedLots[0] : null;
-    const initialLaunches = targetLot?.launches ?? this.inMemoryLaunches();
+    const initialLaunches = targetLot?.launches ?? [];
     const dialogRef = this.dialog.open<LaunchDialogComponent, LaunchDialogData, Launch[]>(
       LaunchDialogComponent,
       {
@@ -236,41 +235,14 @@ export class LotConsultation implements OnInit {
           return;
         }
 
-        this.inMemoryLaunches.set(launches.map((launch) => ({ ...launch })));
-        if (targetLot) {
-          this.tableData.update((lots) =>
-            lots.map((lot) =>
-              lot.id === targetLot.id
-                ? {
-                    ...lot,
-                    launches: launches.map((launch) => ({ ...launch })),
-                    launchCount: launches.length,
-                  }
-                : lot,
-            ),
-          );
-          this.selectedLots.set([]);
-          return;
-        }
+        const operation = targetLot
+          ? this.lotService.saveLaunches(targetLot.id, launches)
+          : this.lotService.createLot(launches);
+        const errorMessage = targetLot
+          ? 'Não foi possível salvar os lançamentos do lote. Tente novamente.'
+          : 'Não foi possível incluir o lote. Tente novamente.';
 
-        this.isMutating.set(true);
-        this.operationError.set('');
-        this.lotService
-          .createLot(launches)
-          .pipe(
-            tap(() => {
-              this.inMemoryLaunches.set([]);
-              this.searchLots(this.currentFilters);
-            }),
-            catchError((error: unknown) => {
-              console.error('Não foi possível incluir o lote.', error);
-              this.operationError.set('Não foi possível incluir o lote. Tente novamente.');
-              return EMPTY;
-            }),
-            finalize(() => this.isMutating.set(false)),
-            takeUntilDestroyed(this.destroyRef),
-          )
-          .subscribe();
+        this.runLotOperation(operation, errorMessage);
       });
   }
 
