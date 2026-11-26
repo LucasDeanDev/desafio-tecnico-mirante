@@ -119,11 +119,39 @@ describe('LotService', () => {
   });
 
   it('should filter lots by responsible institution', async () => {
-    const filters: LotFilter = { responsibleInstitution: 'Banco Central' };
+    const filters: LotFilter = { responsibleInstitution: 'banco' };
     const lots = await firstValueFrom(service.search(filters));
 
     expect(lots.length).toBe(20);
     expect(lots.every((lot) => lot.responsibleInstitution === 'Banco Central')).toBe(true);
+  });
+
+  it('should match responsible institution ignoring case, accents, and edge spaces', async () => {
+    const [uppercaseLots, accentedLots] = await Promise.all([
+      firstValueFrom(service.search({ responsibleInstitution: '  BANCO CENTRAL  ' })),
+      firstValueFrom(service.search({ responsibleInstitution: 'Bánco Céntral' })),
+    ]);
+
+    expect(uppercaseLots).toHaveLength(20);
+    expect(accentedLots).toHaveLength(20);
+  });
+
+  it('should return no lots when the responsible institution does not match', async () => {
+    const lots = await firstValueFrom(
+      service.search({ responsibleInstitution: 'Instituição inexistente' }),
+    );
+
+    expect(lots).toEqual([]);
+  });
+
+  it('should combine the responsible institution substring with the status filter', async () => {
+    const lots = await firstValueFrom(
+      service.search({ responsibleInstitution: 'banco', status: 'Aberto' }),
+    );
+
+    expect(lots).toHaveLength(5);
+    expect(lots.every((lot) => lot.responsibleInstitution === 'Banco Central')).toBe(true);
+    expect(lots.every((lot) => lot.status === 'Aberto')).toBe(true);
   });
 
   it('should update lot status in the in-memory data', async () => {

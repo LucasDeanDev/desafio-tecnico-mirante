@@ -53,8 +53,7 @@
                   />
                 }
                 @if (
-                  filterForm.controls[field.key].hasError('min') &&
-                  filterForm.controls[field.key].touched
+                  filterForm.get(field.key)?.hasError('min') && filterForm.get(field.key)?.touched
                 ) {
                   <mat-error>O valor não pode ser negativo.</mat-error>
                 }

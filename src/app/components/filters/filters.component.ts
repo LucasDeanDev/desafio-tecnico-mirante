@@ -11,7 +11,7 @@ import {
 import { CommonModule } from '@angular/common';
 import {
   FormControl,
-  FormRecord,
+  FormGroup,
   ReactiveFormsModule,
   ValidatorFn,
   Validators,
@@ -29,6 +29,8 @@ import { filterRangeOrderValidator } from '../../validators/filter-range-order.v
 import { BrlCurrencyMaskDirective } from './brl-currency-mask.directive';
 import { PtBrDateAdapter } from './pt-br-date-adapter';
 import { PT_BR_DATE_FORMATS } from './pt-br-date-formats';
+import { FilterFormControls } from './filter-form.types';
+import { isFilterControlName } from './filter-form.utils';
 
 @Component({
   selector: 'app-filters',
@@ -65,36 +67,41 @@ export class FiltersComponent implements OnInit {
 
   private readonly destroyRef = inject(DestroyRef);
 
-  filterForm = new FormRecord<FormControl<FilterFieldValue>>({});
+  filterForm = new FormGroup<FilterFormControls>(
+    {
+      responsibleInstitution: new FormControl<FilterFieldValue>(null),
+      institution: new FormControl<FilterFieldValue>(null),
+      status: new FormControl<FilterFieldValue>(null),
+      lotIdFrom: new FormControl<FilterFieldValue>(null),
+      lotIdTo: new FormControl<FilterFieldValue>(null),
+      amountFrom: new FormControl<FilterFieldValue>(null),
+      amountTo: new FormControl<FilterFieldValue>(null),
+      entryDateFrom: new FormControl<FilterFieldValue>(null),
+      entryDateTo: new FormControl<FilterFieldValue>(null),
+    },
+    { validators: filterRangeOrderValidator },
+  );
   isExpanded = signal(true);
 
   ngOnInit(): void {
     this.isExpanded.set(this.initialExpanded);
-    this.filterForm.setValidators(filterRangeOrderValidator);
     this.filterRows.forEach((row) => {
       row.fields.forEach((field) => {
-        if (field.type === 'daterange') {
-          this.filterForm.addControl(
-            `${field.key}From`,
-            new FormControl<FilterFieldValue>(null, this.getFieldValidators(field)),
-          );
-          this.filterForm.addControl(
-            `${field.key}To`,
-            new FormControl<FilterFieldValue>(null, this.getFieldValidators(field)),
-          );
-          return;
-        }
+        this.getFieldControlNames(field).forEach((controlName) => {
+          const control = this.filterForm.get(controlName);
+          if (!control) {
+            throw new Error(`No form control configured for filter "${controlName}".`);
+          }
 
-        this.filterForm.addControl(
-          field.key,
-          new FormControl<FilterFieldValue>(null, this.getFieldValidators(field)),
-        );
+          control.setValidators(this.getFieldValidators(field));
+          control.updateValueAndValidity({ emitEvent: false });
+        });
       });
     });
 
     this.filterForm.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.filterChange.emit(this.filterForm.getRawValue()));
+      .subscribe(() => this.filterChange.emit(this.getFilterValues()));
   }
 
   toggleFilters(): void {
@@ -107,7 +114,7 @@ export class FiltersComponent implements OnInit {
       return;
     }
 
-    this.searchRequested.emit(this.filterForm.getRawValue());
+    this.searchRequested.emit(this.getFilterValues());
   }
 
   onReset(): void {
@@ -120,6 +127,33 @@ export class FiltersComponent implements OnInit {
       from: `${field.key}From`,
       to: `${field.key}To`,
     };
+  }
+
+  private getFieldControlNames(field: FilterField): string[] {
+    if (field.type === 'daterange') {
+      const { from, to } = this.getDateRangeKeys(field);
+      return [from, to];
+    }
+
+    return [field.key];
+  }
+
+  private getFilterValues(): FilterValues {
+    const values: FilterValues = {};
+
+    this.filterRows.forEach((row) => {
+      row.fields.forEach((field) => {
+        this.getFieldControlNames(field).forEach((controlName) => {
+          if (!isFilterControlName(controlName)) {
+            throw new Error(`No form control configured for filter "${controlName}".`);
+          }
+
+          values[controlName] = this.filterForm.controls[controlName].value;
+        });
+      });
+    });
+
+    return values;
   }
 
   private getFieldValidators(field: FilterField): ValidatorFn[] {

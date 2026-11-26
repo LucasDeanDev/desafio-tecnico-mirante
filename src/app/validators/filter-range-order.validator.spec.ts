@@ -1,12 +1,19 @@
-import { FormControl, FormRecord } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
 import { FilterFieldValue } from '../models';
 import { filterRangeOrderValidator } from './filter-range-order.validator';
 
 describe('filterRangeOrderValidator', () => {
   function createForm(from: FilterFieldValue, to: FilterFieldValue) {
-    return new FormRecord<FormControl<FilterFieldValue>>({
+    return new FormGroup({
       amountFrom: new FormControl<FilterFieldValue>(from),
       amountTo: new FormControl<FilterFieldValue>(to),
+    });
+  }
+
+  function createDateForm(from: FilterFieldValue, to: FilterFieldValue) {
+    return new FormGroup({
+      entryDateFrom: new FormControl<FilterFieldValue>(from),
+      entryDateTo: new FormControl<FilterFieldValue>(to),
     });
   }
 
@@ -29,7 +36,7 @@ describe('filterRangeOrderValidator', () => {
 
   it('should compare date values', () => {
     expect(
-      filterRangeOrderValidator(createForm(new Date(2026, 0, 11), new Date(2026, 0, 10))),
-    ).toEqual({ rangeOrder: { amountFrom: true } });
+      filterRangeOrderValidator(createDateForm(new Date(2026, 0, 11), new Date(2026, 0, 10))),
+    ).toEqual({ rangeOrder: { entryDateFrom: true } });
   });
 });

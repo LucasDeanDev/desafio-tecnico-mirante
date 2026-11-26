@@ -100,11 +100,15 @@ export class LotService {
    * @returns Filtered array of lots
    */
   private applyFilters(filters: LotFilter): Lot[] {
+    const responsibleInstitution = filters.responsibleInstitution
+      ? this.normalizeSearchText(filters.responsibleInstitution)
+      : '';
+
     return this.lots.filter((lot) => {
       // Filter by responsible institution
       if (
-        filters.responsibleInstitution &&
-        lot.responsibleInstitution !== filters.responsibleInstitution
+        responsibleInstitution &&
+        !this.normalizeSearchText(lot.responsibleInstitution ?? '').includes(responsibleInstitution)
       ) {
         return false;
       }
@@ -145,6 +149,14 @@ export class LotService {
 
       return true;
     });
+  }
+
+  private normalizeSearchText(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
   }
 
   private getCurrentDateTime(): string {
