@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
-import type { Lot, LotFilter, LotStatus } from '../../models';
+import type { Launch, Lot, LotFilter, LotStatus } from '../../models';
 import { mockLots } from '../../mocks/lot.mock';
 
 @Injectable({
@@ -20,6 +20,29 @@ export class LotService {
     return of(filters).pipe(
       delay(300),
       map((criteria) => this.applyFilters(criteria)),
+    );
+  }
+
+  createLot(launches: Launch[]): Observable<Lot> {
+    return of(launches).pipe(
+      delay(300),
+      map((newLaunches) => {
+        const statusDateTime = this.getCurrentDateTime();
+        const lot: Lot = {
+          id: Math.max(0, ...this.lots.map((item) => item.id)) + 1,
+          entryDate: statusDateTime.slice(0, 10),
+          amount: newLaunches.reduce((total, launch) => total + launch.amount, 0),
+          launchCount: newLaunches.length,
+          registrationUser: 'USUARIO ATUAL',
+          approvalUser: '-',
+          status: 'Aberto',
+          statusDateTime,
+          launches: newLaunches.map((launch) => ({ ...launch })),
+        };
+
+        this.lots = [lot, ...this.lots];
+        return lot;
+      }),
     );
   }
 

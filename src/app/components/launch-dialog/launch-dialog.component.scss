@@ -1,0 +1,234 @@
+:host {
+  display: block;
+  min-height: 0;
+}
+
+.launch-dialog {
+  display: flex;
+  height: 88vh;
+  max-height: 88vh;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dialog-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 24px 0;
+
+  h2 {
+    margin: 0;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.launch-dialog > mat-dialog-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+
+.launch-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-section,
+.launch-list-section {
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+
+  h3 {
+    margin: 0 0 16px;
+    color: var(--mat-sys-primary);
+    font-size: 18px;
+    font-weight: 500;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.currency-prefix {
+  padding-inline-end: 16px;
+}
+
+.account-suggestion-holder {
+  margin-inline-start: 12px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 12px;
+}
+
+.description-field {
+  grid-column: 1 / -1;
+}
+
+.csc-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.event-lookup-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.event-description-field,
+.attachment-description-field {
+  width: 100%;
+}
+
+.attachment-section {
+  h4 {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.attachment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.attachment-preview {
+  margin-bottom: 0;
+}
+
+.lookup-message,
+.lookup-error,
+.empty-state {
+  margin: 0 0 12px;
+}
+
+.lookup-message,
+.empty-state {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.lookup-error {
+  color: var(--mat-sys-error);
+}
+
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.launch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.launch-table-wrapper {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+  }
+
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    text-align: left;
+  }
+
+  th {
+    color: var(--mat-sys-on-surface-variant);
+    font-weight: 500;
+  }
+
+  .selected-row {
+    background-color: var(--mat-sys-secondary-container);
+  }
+}
+
+mat-dialog-actions {
+  flex: 0 0 auto;
+  padding: 0 24px 16px;
+}
+
+@media (max-width: 640px) {
+  .dialog-header {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  mat-dialog-content {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .form-section,
+  .launch-list-section {
+    padding: 12px;
+  }
+
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .description-field {
+    grid-column: auto;
+  }
+
+  .event-lookup-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .event-description-field {
+    grid-column: 1 / -1;
+  }
+
+  mat-dialog-actions {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}

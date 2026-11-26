@@ -61,4 +61,10 @@ describe('CheckingAccountService', () => {
 
     expect(account).toBeNull();
   });
+
+  it('should suggest checking accounts by number prefix', async () => {
+    const accounts = await firstValueFrom(service.searchByNumberPrefix('0001'));
+
+    expect(accounts.map((account) => account.accountNumber)).toEqual(['0001234', '0001111']);
+  });
 });

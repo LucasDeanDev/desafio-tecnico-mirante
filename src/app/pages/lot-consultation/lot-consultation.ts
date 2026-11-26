@@ -11,20 +11,24 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { EMPTY, Observable, Subject, finalize } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import {
   FilterRow,
   FilterValues,
+  LaunchDialogData,
   Lot,
   LotFilter,
   LotStatus,
+  Launch,
   TableColumn,
   TableRowSelectionEvent,
   institutionOptions,
   lotStatusOptions,
 } from '../../models';
 import { FiltersComponent } from '../../components/filters/filters.component';
+import { LaunchDialogComponent } from '../../components/launch-dialog/launch-dialog.component';
 import { LotTableComponent } from '../../components/table/table.component';
 import { toLotFilter } from '../../mappers/lot-filter.mapper';
 import { LotService } from '../../services/lot/lot.service';
@@ -32,16 +36,25 @@ import { LotService } from '../../services/lot/lot.service';
 @Component({
   selector: 'app-lot-consultation',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, FiltersComponent, LotTableComponent],
+  imports: [
+    CommonModule,
+    MatButtonModule,
+    MatIconModule,
+    MatDialogModule,
+    FiltersComponent,
+    LotTableComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lot-consultation.html',
   styleUrl: './lot-consultation.scss',
 })
 export class LotConsultation implements OnInit {
   private readonly lotService = inject(LotService);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchRequests = new Subject<LotFilter>();
   private currentFilters: LotFilter = {};
+  private readonly inMemoryLaunches = signal<Launch[]>([]);
 
   filterRows: FilterRow[] = [
     {
@@ -198,6 +211,67 @@ export class LotConsultation implements OnInit {
 
   onFilterReset(): void {
     this.searchLots({});
+  }
+
+  onIncludeLaunch(): void {
+    const selectedLots = this.selectedLots();
+    const targetLot = selectedLots.length === 1 ? selectedLots[0] : null;
+    const initialLaunches = targetLot?.launches ?? this.inMemoryLaunches();
+    const dialogRef = this.dialog.open<LaunchDialogComponent, LaunchDialogData, Launch[]>(
+      LaunchDialogComponent,
+      {
+        width: '1000px',
+        maxWidth: '96vw',
+        maxHeight: '90vh',
+        panelClass: 'launch-dialog-panel',
+        data: { initialLaunches },
+      },
+    );
+
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((launches) => {
+        if (!launches) {
+          return;
+        }
+
+        this.inMemoryLaunches.set(launches.map((launch) => ({ ...launch })));
+        if (targetLot) {
+          this.tableData.update((lots) =>
+            lots.map((lot) =>
+              lot.id === targetLot.id
+                ? {
+                    ...lot,
+                    launches: launches.map((launch) => ({ ...launch })),
+                    launchCount: launches.length,
+                  }
+                : lot,
+            ),
+          );
+          this.selectedLots.set([]);
+          return;
+        }
+
+        this.isMutating.set(true);
+        this.operationError.set('');
+        this.lotService
+          .createLot(launches)
+          .pipe(
+            tap(() => {
+              this.inMemoryLaunches.set([]);
+              this.searchLots(this.currentFilters);
+            }),
+            catchError((error: unknown) => {
+              console.error('Não foi possível incluir o lote.', error);
+              this.operationError.set('Não foi possível incluir o lote. Tente novamente.');
+              return EMPTY;
+            }),
+            finalize(() => this.isMutating.set(false)),
+            takeUntilDestroyed(this.destroyRef),
+          )
+          .subscribe();
+      });
   }
 
   onRowSelectionChange(event: TableRowSelectionEvent): void {

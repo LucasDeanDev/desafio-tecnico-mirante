@@ -75,6 +75,10 @@ mat-paginator.lot-table-paginator {
   border-top: 1px solid var(--mat-sys-outline-variant);
 }
 
+.launch-dialog-panel .mat-mdc-dialog-surface {
+  overflow: hidden;
+}
+
 body {
   color-scheme: light;
   background-color: #ffffff;

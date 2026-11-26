@@ -1,0 +1,100 @@
+<h2 mat-dialog-title>Pesquisa Evento</h2>
+
+<mat-dialog-content>
+  <div class="event-search-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Campo de busca</mat-label>
+      <mat-select
+        [value]="searchField()"
+        (selectionChange)="searchField.set($event.value)"
+        aria-label="Campo de busca"
+      >
+        <mat-option value="id">ID Evento</mat-option>
+        <mat-option value="code">Cod. Evento</mat-option>
+        <mat-option value="description">Descrição</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Valor</mat-label>
+      <input matInput [formControl]="searchValue" (keydown.enter)="search()" />
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" type="button" (click)="search()">
+      <mat-icon>search</mat-icon>
+      Listar
+    </button>
+  </div>
+
+  @if (results().length > 0) {
+    <div class="event-table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Selecionar</th>
+            <th scope="col">ID Evento</th>
+            <th scope="col">Cod. Evento</th>
+            <th scope="col">Descrição</th>
+            <th scope="col">Dt. Início</th>
+            <th scope="col">Dt. Fim</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (event of visibleEvents(); track event.id) {
+            <tr [class.selected-row]="selectedEventId() === event.id" (click)="selectEvent(event)">
+              <td>
+                <input
+                  type="radio"
+                  name="event-selection"
+                  [checked]="selectedEventId() === event.id"
+                  [attr.aria-label]="'Selecionar evento ' + event.id"
+                  (click)="$event.stopPropagation()"
+                  (change)="selectEvent(event)"
+                />
+              </td>
+              <td>{{ event.id }}</td>
+              <td>{{ event.code }}</td>
+              <td>{{ event.description }}</td>
+              <td>{{ formatEventDate(event.startDate) }}</td>
+              <td>{{ formatEventDate(event.endDate) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="empty-state">Nenhum evento listado. Informe um critério e selecione Listar.</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <div class="pagination-controls">
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="currentPage() === 0"
+      (click)="previousPage()"
+    >
+      Anterior
+    </button>
+    <span>Página {{ currentPage() + 1 }} de {{ pageCount() }}</span>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="currentPage() >= pageCount() - 1"
+      (click)="nextPage()"
+    >
+      Próxima
+    </button>
+  </div>
+  <button mat-button type="button" (click)="close()">Fechar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    [disabled]="!selectedEvent()"
+    (click)="confirmSelection()"
+  >
+    OK
+  </button>
+</mat-dialog-actions>

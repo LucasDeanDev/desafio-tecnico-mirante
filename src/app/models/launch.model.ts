@@ -1,4 +1,16 @@
+import { CscEvent } from './csc-event.model';
+
 export type LaunchStatus = 'Pending' | 'Confirmed' | 'Cancelled';
+export type LaunchStatusLabel = 'Pendente' | 'Confirmado' | 'Cancelado';
+
+export interface LaunchAttachment {
+  id: number;
+  file: File;
+  fileName: string;
+  description: string;
+  includedAt: string;
+  userId: string;
+}
 
 export interface Launch {
   id: number;
@@ -11,6 +23,15 @@ export interface Launch {
   description: string;
   status: LaunchStatus;
   branch: string;
+  pa?: string;
+  cscEvent?: CscEvent;
+  complementaryHistory?: string;
+  cscDocumentId?: string;
+  attachments?: LaunchAttachment[];
+}
+
+export interface LaunchDialogData {
+  initialLaunches: Launch[];
 }
 
 export const mockLaunches: Launch[] = [
@@ -18,7 +39,7 @@ export const mockLaunches: Launch[] = [
     id: 1,
     checkingAccount: '0001234',
     accountHolder: 'Empresa ABC Ltda',
-    amount: 1500.50,
+    amount: 1500.5,
     history: 'Lançamento Manual',
     reversal: false,
     document: 'DOC001',

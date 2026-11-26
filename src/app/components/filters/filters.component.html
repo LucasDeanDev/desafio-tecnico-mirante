@@ -32,7 +32,7 @@
               <mat-form-field appearance="outline" class="filter-field" [style.width]="field.width">
                 <mat-label>{{ field.label }}</mat-label>
                 @if (field.mask === 'currency-brl') {
-                  <span matTextPrefix>R$&nbsp;</span>
+                  <span class="currency-prefix" matTextPrefix>R$</span>
                 }
                 @if (field.mask === 'currency-brl') {
                   <input

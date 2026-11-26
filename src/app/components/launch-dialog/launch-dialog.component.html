@@ -1,0 +1,383 @@
+<div class="launch-dialog">
+  <header class="dialog-header">
+    <div>
+      <h2 mat-dialog-title>Incluir Lançamento</h2>
+      <p>Informe os dados da conta e do lançamento.</p>
+    </div>
+    <button mat-icon-button type="button" aria-label="Fechar" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content>
+    <form [formGroup]="form" (ngSubmit)="onAddLaunch()">
+      <section class="form-section" aria-labelledby="checking-account-heading">
+        <h3 id="checking-account-heading">Conta Corrente</h3>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Conta Corrente</mat-label>
+            <input
+              matInput
+              formControlName="checkingAccount"
+              [matAutocomplete]="accountNumberAutocomplete"
+              autocomplete="off"
+              [readonly]="isViewing()"
+            />
+            <mat-autocomplete
+              #accountNumberAutocomplete="matAutocomplete"
+              (optionSelected)="selectAccountSuggestion($event.option.value)"
+            >
+              @for (account of accountSuggestions(); track account.id) {
+                <mat-option [value]="account.accountNumber">
+                  <span>{{ account.accountNumber }}</span>
+                  <span class="account-suggestion-holder">{{ account.accountHolder }}</span>
+                </mat-option>
+              }
+            </mat-autocomplete>
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              aria-label="Buscar conta corrente"
+              [disabled]="
+                isViewing() || isLookingUpAccount() || !form.controls.checkingAccount.value.trim()
+              "
+              (click)="lookupCheckingAccount()"
+            >
+              <mat-icon>search</mat-icon>
+            </button>
+            <mat-hint>Digite ao menos 2 dígitos para buscar contas.</mat-hint>
+            @if (
+              form.controls.checkingAccount.hasError('required') &&
+              form.controls.checkingAccount.touched
+            ) {
+              <mat-error>Informe a conta corrente.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Titular da Conta</mat-label>
+            <input matInput [value]="resolvedAccount()?.accountHolder ?? ''" readonly />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Valor</mat-label>
+            <span class="currency-prefix" matTextPrefix>R$</span>
+            <input
+              matInput
+              type="text"
+              inputmode="decimal"
+              brlCurrencyMask
+              formControlName="amount"
+            />
+            @if (form.controls.amount.hasError('required') && form.controls.amount.touched) {
+              <mat-error>Informe o valor.</mat-error>
+            } @else if (form.controls.amount.hasError('min') && form.controls.amount.touched) {
+              <mat-error>O valor deve ser maior que zero.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Histórico</mat-label>
+            <mat-select formControlName="history">
+              @for (option of historyOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.history.hasError('required') && form.controls.history.touched) {
+              <mat-error>Selecione o histórico.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-checkbox formControlName="reversal">Estorno</mat-checkbox>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Documento</mat-label>
+            <input matInput formControlName="document" />
+            @if (form.controls.document.hasError('required') && form.controls.document.touched) {
+              <mat-error>Informe o documento.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="description-field">
+            <mat-label>Descrição</mat-label>
+            <textarea matInput rows="3" formControlName="description"></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Situação</mat-label>
+            <input matInput formControlName="status" readonly />
+          </mat-form-field>
+        </div>
+
+        @if (isLookingUpAccount()) {
+          <p class="lookup-message" role="status">Pesquisando conta corrente...</p>
+        }
+        @if (lookupError()) {
+          <p class="lookup-error" role="alert">{{ lookupError() }}</p>
+        }
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="!canSubmitLaunch">
+          <mat-icon>add</mat-icon>
+          {{ editingLaunchId() === null ? 'Incluir Lançamento' : 'Salvar Alteração' }}
+        </button>
+      </section>
+
+      <section class="form-section" aria-labelledby="csc-heading">
+        <h3 id="csc-heading">Documento CSC</h3>
+        <div class="form-grid csc-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>PA</mat-label>
+            <mat-select formControlName="pa" required>
+              <mat-option value="">Selecione</mat-option>
+              @for (option of paSelectOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.pa.hasError('required') && form.controls.pa.touched) {
+              <mat-error>Selecione o PA.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="event-lookup-row">
+            <mat-form-field appearance="outline">
+              <mat-label>ID Evento</mat-label>
+              <input matInput type="number" formControlName="eventId" readonly />
+            </mat-form-field>
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Pesquisar evento"
+              [disabled]="isViewing()"
+              (click)="openEventSearch()"
+            >
+              <mat-icon>search</mat-icon>
+            </button>
+            <mat-form-field appearance="outline" class="event-description-field">
+              <mat-label>Descrição do Evento</mat-label>
+              <input matInput formControlName="eventDescription" readonly />
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="description-field">
+            <mat-label>Compl. Histórico</mat-label>
+            <textarea matInput rows="3" formControlName="complementaryHistory" required></textarea>
+            @if (
+              form.controls.complementaryHistory.hasError('required') &&
+              form.controls.complementaryHistory.touched
+            ) {
+              <mat-error>Informe o complemento do histórico.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Situação CSC</mat-label>
+            <input matInput formControlName="cscStatus" readonly />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>ID Doc CSC</mat-label>
+            <input matInput formControlName="cscDocumentId" />
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="form-section attachment-section" aria-labelledby="attachment-heading">
+        <h3 id="attachment-heading">Anexo</h3>
+        <div class="section-heading">
+          <h4>Anexos</h4>
+          <div class="attachment-actions">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="!selectedAttachment()"
+              (click)="viewSelectedAttachment()"
+            >
+              Visualizar
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="attachmentInput.click()"
+              [disabled]="isViewing()"
+            >
+              Incluir
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="!selectedAttachment() || isViewing()"
+              (click)="deleteSelectedAttachment()"
+            >
+              Excluir
+            </button>
+          </div>
+        </div>
+
+        <input
+          #attachmentInput
+          class="visually-hidden"
+          type="file"
+          aria-label="Selecionar arquivo para anexar"
+          aria-hidden="true"
+          tabindex="-1"
+          (change)="onAttachmentFileSelected($event)"
+        />
+        <mat-form-field appearance="outline" class="attachment-description-field">
+          <mat-label>Descrição do Anexo</mat-label>
+          <input matInput [formControl]="attachmentDescription" [readonly]="isViewing()" />
+        </mat-form-field>
+
+        @if (attachments().length > 0) {
+          <div class="launch-table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Selecionar</th>
+                  <th scope="col">Nome Reduzido do Arquivo</th>
+                  <th scope="col">Descrição</th>
+                  <th scope="col">Data Inclusão</th>
+                  <th scope="col">ID Usuário</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (attachment of attachments(); track attachment.id) {
+                  <tr [class.selected-row]="selectedAttachmentId() === attachment.id">
+                    <td>
+                      <input
+                        type="radio"
+                        name="attachment-selection"
+                        [checked]="selectedAttachmentId() === attachment.id"
+                        [attr.aria-label]="'Selecionar anexo ' + attachment.fileName"
+                        (change)="selectAttachment(attachment)"
+                      />
+                    </td>
+                    <td>{{ attachment.fileName }}</td>
+                    <td>{{ attachment.description || '-' }}</td>
+                    <td>{{ attachment.includedAt }}</td>
+                    <td>{{ attachment.userId }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="empty-state">Nenhum anexo encontrado.</p>
+        }
+
+        @if (attachmentPreviewUrl(); as previewUrl) {
+          <p class="attachment-preview" role="status">
+            <a [href]="previewUrl" target="_blank" rel="noopener">
+              Abrir {{ selectedAttachment()?.fileName }} em nova guia
+            </a>
+          </p>
+        }
+      </section>
+
+      <mat-checkbox
+        [checked]="keepDataOnScreen()"
+        (change)="keepDataOnScreen.set($event.checked)"
+        [disabled]="isViewing()"
+      >
+        Manter dados na tela
+      </mat-checkbox>
+    </form>
+
+    <section class="launch-list-section" aria-labelledby="launch-list-heading">
+      <div class="section-heading">
+        <h3 id="launch-list-heading">Lançamentos do lote</h3>
+        <div class="launch-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!selectedLaunch()"
+            (click)="viewSelectedLaunch()"
+          >
+            Visualizar
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!selectedLaunch()"
+            (click)="editSelectedLaunch()"
+          >
+            Alterar
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!selectedLaunch()"
+            (click)="deleteSelectedLaunch()"
+          >
+            Excluir
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!selectedLaunch()"
+            (click)="duplicateSelectedLaunch()"
+          >
+            Duplicar
+          </button>
+        </div>
+      </div>
+
+      @if (launches().length > 0) {
+        <div class="launch-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Selecionar</th>
+                <th scope="col">Conta Corrente</th>
+                <th scope="col">Titular</th>
+                <th scope="col">Valor</th>
+                <th scope="col">Histórico</th>
+                <th scope="col">Documento</th>
+                <th scope="col">PA</th>
+                <th scope="col">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (launch of launches(); track launch.id) {
+                <tr [class.selected-row]="selectedLaunchId() === launch.id">
+                  <td>
+                    <input
+                      type="radio"
+                      name="launch-selection"
+                      [checked]="selectedLaunchId() === launch.id"
+                      [attr.aria-label]="'Selecionar lançamento ' + launch.id"
+                      (change)="selectLaunch(launch)"
+                    />
+                  </td>
+                  <td>{{ launch.checkingAccount }}</td>
+                  <td>{{ launch.accountHolder }}</td>
+                  <td>{{ formatAmount(launch.amount) }}</td>
+                  <td>{{ launch.history }}</td>
+                  <td>{{ launch.document }}</td>
+                  <td>{{ launch.pa || '-' }}</td>
+                  <td>{{ getStatusLabel(launch.status) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty-state">Nenhum lançamento incluído.</p>
+      }
+    </section>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="close()">Fechar</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="!canCommitDialog"
+      (click)="includeAndClose()"
+    >
+      Incluir
+    </button>
+  </mat-dialog-actions>
+</div>

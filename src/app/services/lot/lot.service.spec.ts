@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { LotService } from './lot.service';
-import { LotFilter } from '../../models';
+import { Launch, LotFilter } from '../../models';
+import { mockLaunches } from '../../models';
 
 describe('LotService', () => {
   let service: LotService;
@@ -20,6 +21,25 @@ describe('LotService', () => {
     const lots = await firstValueFrom(service.search(filters));
 
     expect(lots.length).toBe(20);
+  });
+
+  it('should create and return a new open lot with its launches', async () => {
+    const launches: Launch[] = [mockLaunches[0], mockLaunches[1]];
+
+    const lot = await firstValueFrom(service.createLot(launches));
+    const lots = await firstValueFrom(service.search({}));
+
+    expect(lot).toMatchObject({
+      id: 1021,
+      amount: 3801.25,
+      launchCount: 2,
+      registrationUser: 'USUARIO ATUAL',
+      approvalUser: '-',
+      status: 'Aberto',
+      launches,
+    });
+    expect(lots[0]).toEqual(lot);
+    expect(lots).toHaveLength(21);
   });
 
   it('should filter lots by status "Aberto"', async () => {

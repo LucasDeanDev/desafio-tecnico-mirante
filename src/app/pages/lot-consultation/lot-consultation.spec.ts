@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { finalize, of, Subject, throwError } from 'rxjs';
-import { Lot, LotFilter } from '../../models';
+import { Launch, LaunchDialogData, Lot, LotFilter, mockLaunches } from '../../models';
 import { mockLots } from '../../mocks/lot.mock';
 import { LotService } from '../../services/lot/lot.service';
+import { LaunchDialogComponent } from '../../components/launch-dialog/launch-dialog.component';
 import { LotConsultation } from './lot-consultation';
 
 describe('LotConsultation', () => {
@@ -162,6 +164,45 @@ describe('LotConsultation', () => {
       'status',
       'statusDateTime',
     ]);
+  });
+
+  it('should open the launch dialog from the Include action', () => {
+    vi.spyOn(lotService, 'search').mockReturnValue(of(mockLots));
+    fixture.detectChanges();
+
+    const includeButton = fixture.nativeElement.querySelector(
+      'button[aria-label="Incluir novo lote"]',
+    ) as HTMLButtonElement;
+    includeButton.click();
+
+    expect(document.body.textContent).toContain('Incluir Lançamento');
+    TestBed.inject(MatDialog).closeAll();
+  });
+
+  it('should add a newly created lot to the first page of the listing', () => {
+    const createdLot: Lot = {
+      ...mockLots[0],
+      id: 1021,
+      amount: mockLaunches[0].amount,
+      launchCount: 1,
+      launches: [mockLaunches[0]],
+    };
+    vi.spyOn(lotService, 'search')
+      .mockReturnValueOnce(of(mockLots))
+      .mockReturnValue(of([createdLot, ...mockLots]));
+    const createLot = vi.spyOn(lotService, 'createLot').mockReturnValue(of(createdLot));
+    fixture.detectChanges();
+
+    const dialog = fixture.debugElement.injector.get(MatDialog);
+    const openDialog = vi.spyOn(dialog, 'open').mockReturnValue({
+      afterClosed: () => of([mockLaunches[0]]),
+    } as MatDialogRef<LaunchDialogComponent, Launch[]>);
+    component.onIncludeLaunch();
+    fixture.detectChanges();
+
+    expect(openDialog).toHaveBeenCalledOnce();
+    expect(createLot).toHaveBeenCalledWith([mockLaunches[0]]);
+    expect(component.tableData()[0]).toEqual(createdLot);
   });
 
   it('should gate single-lot actions by the exact selection count', () => {
