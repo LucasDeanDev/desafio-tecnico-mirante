@@ -55,8 +55,8 @@
               <td>{{ event.id }}</td>
               <td>{{ event.code }}</td>
               <td>{{ event.description }}</td>
-              <td>{{ event.startDate | date: 'dd/MM/yyyy' : '+0000' }}</td>
-              <td>{{ (event.endDate | date: 'dd/MM/yyyy' : '+0000') ?? '-' }}</td>
+              <td>{{ event.startDate | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ (event.endDate | date: 'dd/MM/yyyy') ?? '-' }}</td>
             </tr>
           }
         </tbody>

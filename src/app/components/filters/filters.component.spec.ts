@@ -25,6 +25,9 @@ describe('FiltersComponent', () => {
           { key: 'amountTo', label: 'Valor Até', type: 'number', mask: 'currency-brl' },
         ],
       },
+      {
+        fields: [{ key: 'entryDate', label: 'Data Entrada', type: 'daterange' }],
+      },
     ]);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -50,7 +53,12 @@ describe('FiltersComponent', () => {
 
     component.onSearch();
 
-    expect(search).toHaveBeenCalledWith({ amountFrom: 10, amountTo: 20 });
+    expect(search).toHaveBeenCalledWith({
+      amountFrom: 10,
+      amountTo: 20,
+      entryDateFrom: null,
+      entryDateTo: null,
+    });
   });
 
   it('should reject negative numeric filter values', () => {
@@ -63,10 +71,59 @@ describe('FiltersComponent', () => {
   it('should format and parse dates using the Brazilian day/month/year order', () => {
     const adapter = fixture.debugElement.injector.get<DateAdapter<Date>>(DateAdapter);
     const formats = fixture.debugElement.injector.get<MatDateFormats>(MAT_DATE_FORMATS);
+    const invalidDate = adapter.parse('31/02/2026', formats.parse.dateInput);
 
     expect(adapter.format(new Date(2026, 10, 25), formats.display.dateInput)).toBe('25/11/2026');
     expect(adapter.parse('25/11/2026', formats.parse.dateInput)).toEqual(new Date(2026, 10, 25));
-    expect(adapter.parse('31/02/2026', formats.parse.dateInput)).toBeNull();
+    expect(invalidDate instanceof Date && Number.isNaN(invalidDate.getTime())).toBe(true);
+  });
+
+  it('should show a parse error for an invalid date and keep search disabled', () => {
+    const input = fixture.nativeElement.querySelector(
+      '.date-range-group input',
+    ) as HTMLInputElement;
+    const searchButton = fixture.nativeElement.querySelector(
+      'button[aria-label="Pesquisar com os filtros informados"]',
+    ) as HTMLButtonElement;
+
+    input.value = '99/99/2026';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(component.filterForm.controls.entryDateFrom.hasError('matDatepickerParse')).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Data inválida. Use dd/mm/aaaa.');
+    expect(searchButton.disabled).toBe(true);
+  });
+
+  it('should not show a parse error for a valid date', () => {
+    const input = fixture.nativeElement.querySelector(
+      '.date-range-group input',
+    ) as HTMLInputElement;
+
+    input.value = '26/04/2026';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(component.filterForm.controls.entryDateFrom.hasError('matDatepickerParse')).toBe(false);
+    expect(fixture.nativeElement.textContent).not.toContain('Data inválida. Use dd/mm/aaaa.');
+  });
+
+  it('should expose filter panel state to assistive technology', () => {
+    const toggleButton = fixture.nativeElement.querySelector(
+      '.filters-header button',
+    ) as HTMLButtonElement;
+
+    expect(toggleButton.getAttribute('aria-expanded')).toBe('true');
+    expect(toggleButton.getAttribute('aria-controls')).toBe('filters-panel');
+    expect(fixture.nativeElement.querySelector('#filters-panel')).toBeTruthy();
+
+    toggleButton.click();
+    fixture.detectChanges();
+
+    expect(toggleButton.getAttribute('aria-expanded')).toBe('false');
+    expect(fixture.nativeElement.querySelector('#filters-panel')).toBeTruthy();
   });
 
   it('should show BRL formatting while preserving numeric form values', () => {

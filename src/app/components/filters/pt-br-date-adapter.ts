@@ -19,11 +19,11 @@ export class PtBrDateAdapter extends NativeDateAdapter {
           date.getMonth() === month - 1 &&
           date.getDate() === day
           ? date
-          : null;
+          : new Date(Number.NaN);
       }
 
       if (input.includes('/')) {
-        return null;
+        return new Date(Number.NaN);
       }
     }
 

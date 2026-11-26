@@ -5,6 +5,8 @@
       <button
         mat-icon-button
         (click)="toggleFilters()"
+        [attr.aria-expanded]="isExpanded()"
+        aria-controls="filters-panel"
         [attr.aria-label]="isExpanded() ? 'Recolher filtros' : 'Expandir filtros'"
       >
         <mat-icon>{{ isExpanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
@@ -12,118 +14,136 @@
     }
   </div>
 
-  @if (isExpanded()) {
-    <div class="filters-content" [formGroup]="filterForm">
-      @for (row of filterRows; track $index) {
-        <div class="filters-row">
-          @for (field of row.fields; track field.key) {
-            @if (field.type === 'text') {
-              <mat-form-field appearance="outline" class="filter-field" [style.width]="field.width">
-                <mat-label>{{ field.label }}</mat-label>
-                <input
-                  matInput
-                  [placeholder]="field.placeholder || ''"
-                  [formControlName]="field.key"
-                />
-              </mat-form-field>
-            }
-
-            @if (field.type === 'number') {
-              <mat-form-field appearance="outline" class="filter-field" [style.width]="field.width">
-                <mat-label>{{ field.label }}</mat-label>
-                @if (field.mask === 'currency-brl') {
-                  <span class="currency-prefix" matTextPrefix>R$</span>
-                }
-                @if (field.mask === 'currency-brl') {
+  <div id="filters-panel">
+    @if (isExpanded()) {
+      <div class="filters-content" [formGroup]="filterForm">
+        @for (row of filterRows; track $index) {
+          <div class="filters-row">
+            @for (field of row.fields; track field.key) {
+              @if (field.type === 'text') {
+                <mat-form-field
+                  appearance="outline"
+                  class="filter-field"
+                  [style.width]="field.width"
+                >
+                  <mat-label>{{ field.label }}</mat-label>
                   <input
                     matInput
-                    type="text"
-                    inputmode="decimal"
-                    appBrlCurrencyMask
                     [placeholder]="field.placeholder || ''"
                     [formControlName]="field.key"
                   />
-                } @else {
-                  <input
-                    matInput
-                    type="number"
-                    [min]="field.min ?? null"
-                    [placeholder]="field.placeholder || ''"
-                    [formControlName]="field.key"
-                  />
-                }
-                @if (
-                  filterForm.get(field.key)?.hasError('min') && filterForm.get(field.key)?.touched
-                ) {
-                  <mat-error>O valor não pode ser negativo.</mat-error>
-                }
-              </mat-form-field>
-            }
+                </mat-form-field>
+              }
 
-            @if (field.type === 'select') {
-              <mat-form-field appearance="outline" class="filter-field" [style.width]="field.width">
-                <mat-label>{{ field.label }}</mat-label>
-                <mat-select [formControlName]="field.key">
-                  <mat-option [value]="null">Todas</mat-option>
-                  @for (option of field.options; track option.value) {
-                    <mat-option [value]="option.value">
-                      {{ option.label }}
-                    </mat-option>
+              @if (field.type === 'number') {
+                <mat-form-field
+                  appearance="outline"
+                  class="filter-field"
+                  [style.width]="field.width"
+                >
+                  <mat-label>{{ field.label }}</mat-label>
+                  @if (field.mask === 'currency-brl') {
+                    <span class="currency-prefix" matTextPrefix>R$</span>
                   }
-                </mat-select>
-              </mat-form-field>
-            }
+                  @if (field.mask === 'currency-brl') {
+                    <input
+                      matInput
+                      type="text"
+                      inputmode="decimal"
+                      appBrlCurrencyMask
+                      [placeholder]="field.placeholder || ''"
+                      [formControlName]="field.key"
+                    />
+                  } @else {
+                    <input
+                      matInput
+                      type="number"
+                      [min]="field.min ?? null"
+                      [placeholder]="field.placeholder || ''"
+                      [formControlName]="field.key"
+                    />
+                  }
+                  @if (
+                    filterForm.get(field.key)?.hasError('min') && filterForm.get(field.key)?.touched
+                  ) {
+                    <mat-error>O valor não pode ser negativo.</mat-error>
+                  }
+                </mat-form-field>
+              }
 
-            @if (field.type === 'date') {
-              <mat-form-field appearance="outline" class="filter-field" [style.width]="field.width">
-                <mat-label>{{ field.label }}</mat-label>
-                <input matInput [matDatepicker]="picker" [formControlName]="field.key" />
-                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-                <mat-datepicker #picker></mat-datepicker>
-              </mat-form-field>
-            }
+              @if (field.type === 'select') {
+                <mat-form-field
+                  appearance="outline"
+                  class="filter-field"
+                  [style.width]="field.width"
+                >
+                  <mat-label>{{ field.label }}</mat-label>
+                  <mat-select [formControlName]="field.key">
+                    <mat-option [value]="null">Todas</mat-option>
+                    @for (option of field.options; track option.value) {
+                      <mat-option [value]="option.value">
+                        {{ option.label }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
 
-            @if (field.type === 'daterange') {
-              <ng-container
-                [ngTemplateOutlet]="dateRangeTemplate"
-                [ngTemplateOutletContext]="{ field: field }"
-              >
-              </ng-container>
+              @if (field.type === 'date') {
+                <mat-form-field
+                  appearance="outline"
+                  class="filter-field"
+                  [style.width]="field.width"
+                >
+                  <mat-label>{{ field.label }}</mat-label>
+                  <input matInput [matDatepicker]="picker" [formControlName]="field.key" />
+                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+              }
+
+              @if (field.type === 'daterange') {
+                <ng-container
+                  [ngTemplateOutlet]="dateRangeTemplate"
+                  [ngTemplateOutletContext]="{ field: field }"
+                >
+                </ng-container>
+              }
             }
-          }
+          </div>
+        }
+
+        @if (filterForm.hasError('rangeOrder')) {
+          <p class="filter-error" role="alert">
+            Em cada faixa, o valor inicial deve ser menor ou igual ao valor final.
+          </p>
+        }
+
+        <div class="filters-actions">
+          <button
+            mat-raised-button
+            color="accent"
+            class="button-accent"
+            (click)="onSearch()"
+            [disabled]="filterForm.invalid"
+            aria-label="Pesquisar com os filtros informados"
+          >
+            <mat-icon>search</mat-icon>
+            {{ searchButtonLabel }}
+          </button>
+          <button
+            mat-stroked-button
+            class="button-neutral-outline"
+            (click)="onReset()"
+            aria-label="Limpar todos os filtros"
+          >
+            <mat-icon>clear</mat-icon>
+            Limpar
+          </button>
         </div>
-      }
-
-      @if (filterForm.hasError('rangeOrder')) {
-        <p class="filter-error" role="alert">
-          Em cada faixa, o valor inicial deve ser menor ou igual ao valor final.
-        </p>
-      }
-
-      <div class="filters-actions">
-        <button
-          mat-raised-button
-          color="accent"
-          class="button-accent"
-          (click)="onSearch()"
-          [disabled]="filterForm.invalid"
-          aria-label="Pesquisar com os filtros informados"
-        >
-          <mat-icon>search</mat-icon>
-          {{ searchButtonLabel }}
-        </button>
-        <button
-          mat-stroked-button
-          class="button-neutral-outline"
-          (click)="onReset()"
-          aria-label="Limpar todos os filtros"
-        >
-          <mat-icon>clear</mat-icon>
-          Limpar
-        </button>
       </div>
-    </div>
-  }
+    }
+  </div>
 </div>
 
 <ng-template #dateRangeTemplate let-field="field">
@@ -137,6 +157,9 @@
       />
       <mat-datepicker-toggle matSuffix [for]="pickerFrom"></mat-datepicker-toggle>
       <mat-datepicker #pickerFrom></mat-datepicker>
+      @if (filterForm.controls.entryDateFrom.hasError('matDatepickerParse')) {
+        <mat-error>Data inválida. Use dd/mm/aaaa.</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="filter-field-range">
@@ -144,6 +167,9 @@
       <input matInput [matDatepicker]="pickerTo" [formControlName]="getDateRangeKeys(field).to" />
       <mat-datepicker-toggle matSuffix [for]="pickerTo"></mat-datepicker-toggle>
       <mat-datepicker #pickerTo></mat-datepicker>
+      @if (filterForm.controls.entryDateTo.hasError('matDatepickerParse')) {
+        <mat-error>Data inválida. Use dd/mm/aaaa.</mat-error>
+      }
     </mat-form-field>
   </div>
 </ng-template>
