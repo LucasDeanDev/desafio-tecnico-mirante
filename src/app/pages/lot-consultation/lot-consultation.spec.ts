@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { finalize, of, Subject, throwError } from 'rxjs';
-import { Launch, LaunchDialogData, Lot, LotFilter, mockLaunches } from '../../models';
+import { Launch, Lot, LotFilter, mockLaunches } from '../../models';
 import { mockLots } from '../../mocks/lot.mock';
 import { LotService } from '../../services/lot/lot.service';
 import { LaunchDialogComponent } from '../../components/launch-dialog/launch-dialog.component';
@@ -121,7 +121,7 @@ describe('LotConsultation', () => {
       .spyOn(lotService, 'search')
       .mockReturnValueOnce(throwError(() => new Error('mock failure')))
       .mockReturnValueOnce(of(mockLots));
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     fixture.detectChanges();
 
@@ -283,7 +283,7 @@ describe('LotConsultation', () => {
     vi.spyOn(lotService, 'createLot').mockReturnValue(
       throwError(() => new Error('mock create failure')),
     );
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     fixture.detectChanges();
 
     const dialog = fixture.debugElement.injector.get(MatDialog);
@@ -354,7 +354,7 @@ describe('LotConsultation', () => {
     vi.spyOn(lotService, 'updateStatus').mockReturnValue(
       throwError(() => new Error('mock failure')),
     );
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     fixture.detectChanges();
     component.selectedLots.set([mockLots[0]]);
 

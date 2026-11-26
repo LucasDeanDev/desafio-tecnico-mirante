@@ -59,9 +59,9 @@ export class FiltersComponent implements OnInit {
   @Input() collapsible = true;
   @Input() initialExpanded = true;
   @Input() containerClass = '';
-  @Output() search = new EventEmitter<FilterValues>();
+  @Output() searchRequested = new EventEmitter<FilterValues>();
   @Output() filterChange = new EventEmitter<FilterValues>();
-  @Output() reset = new EventEmitter<void>();
+  @Output() resetRequested = new EventEmitter<void>();
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -107,12 +107,12 @@ export class FiltersComponent implements OnInit {
       return;
     }
 
-    this.search.emit(this.filterForm.getRawValue());
+    this.searchRequested.emit(this.filterForm.getRawValue());
   }
 
   onReset(): void {
     this.filterForm.reset();
-    this.reset.emit();
+    this.resetRequested.emit();
   }
 
   getDateRangeKeys(field: FilterField): { from: string; to: string } {

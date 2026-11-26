@@ -18,9 +18,7 @@ export interface FilterRow {
   fields: FilterField[];
 }
 
-export interface FilterValues {
-  [key: string]: FilterFieldValue;
-}
+export type FilterValues = Record<string, FilterFieldValue>;
 
 export interface LotFilter {
   responsibleInstitution?: string;

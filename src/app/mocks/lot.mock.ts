@@ -179,13 +179,13 @@ const originalLots: Lot[] = [
   },
 ];
 
-const additionalLotDetails: Array<{
+const additionalLotDetails: {
   status: LotStatus;
   institution: string;
   entryDate: string;
   registrationUser: string;
   approvalUser: string;
-}> = [
+}[] = [
   {
     status: 'Aberto',
     institution: 'Banco do Brasil',

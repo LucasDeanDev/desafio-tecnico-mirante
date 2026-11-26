@@ -37,7 +37,7 @@ export class LotTableComponent implements OnInit, OnChanges {
 
   private readonly paginatorIntl = inject(MatPaginatorIntl);
   displayedColumns: string[] = [];
-  selectedRows: Set<number> = new Set();
+  selectedRows: Set<number> = new Set<number>();
   allSelected = false;
   totalItems = 0;
   pageIndex = 0;

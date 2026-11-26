@@ -17,8 +17,8 @@
         searchButtonLabel="Pesquisar"
         [collapsible]="true"
         [initialExpanded]="true"
-        (search)="onFilterSearch($event)"
-        (reset)="onFilterReset()"
+        (searchRequested)="onFilterSearch($event)"
+        (resetRequested)="onFilterReset()"
       ></app-filters>
     </section>
 

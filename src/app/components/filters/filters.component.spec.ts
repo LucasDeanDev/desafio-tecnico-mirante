@@ -32,7 +32,7 @@ describe('FiltersComponent', () => {
 
   it('should reject a range whose start is greater than its end', () => {
     const search = vi.fn();
-    component.search.subscribe(search);
+    component.searchRequested.subscribe(search);
     component.filterForm.controls['amountFrom'].setValue(20);
     component.filterForm.controls['amountTo'].setValue(10);
 
@@ -44,7 +44,7 @@ describe('FiltersComponent', () => {
 
   it('should emit valid filter values when searching', () => {
     const search = vi.fn();
-    component.search.subscribe(search);
+    component.searchRequested.subscribe(search);
     component.filterForm.controls['amountFrom'].setValue(10);
     component.filterForm.controls['amountTo'].setValue(20);
 
@@ -70,7 +70,9 @@ describe('FiltersComponent', () => {
   });
 
   it('should show BRL formatting while preserving numeric form values', () => {
-    const input = fixture.nativeElement.querySelector('input[brlCurrencyMask]') as HTMLInputElement;
+    const input = fixture.nativeElement.querySelector(
+      'input[appBrlCurrencyMask]',
+    ) as HTMLInputElement;
     const amountControl = component.filterForm.controls['amountFrom'];
     amountControl.setValue(1234.56);
     fixture.detectChanges();
@@ -88,7 +90,9 @@ describe('FiltersComponent', () => {
   });
 
   it('should format thousands separators as digits are entered', () => {
-    const input = fixture.nativeElement.querySelector('input[brlCurrencyMask]') as HTMLInputElement;
+    const input = fixture.nativeElement.querySelector(
+      'input[appBrlCurrencyMask]',
+    ) as HTMLInputElement;
     const amountControl = component.filterForm.controls['amountFrom'];
 
     input.value = '1234';

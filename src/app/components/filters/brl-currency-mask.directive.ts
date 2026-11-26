@@ -1,8 +1,8 @@
-import { Directive, ElementRef, HostListener, forwardRef } from '@angular/core';
+import { Directive, ElementRef, HostListener, forwardRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Directive({
-  selector: 'input[brlCurrencyMask]',
+  selector: 'input[appBrlCurrencyMask]',
   standalone: true,
   providers: [
     {
@@ -17,13 +17,9 @@ export class BrlCurrencyMaskDirective implements ControlValueAccessor {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  private readonly element: HTMLInputElement;
-  private onChange: (value: number | null) => void = () => {};
-  private onTouched: () => void = () => {};
-
-  constructor(elementRef: ElementRef<HTMLInputElement>) {
-    this.element = elementRef.nativeElement;
-  }
+  private readonly element = inject(ElementRef<HTMLInputElement>).nativeElement;
+  private onChange: (value: number | null) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   writeValue(value: unknown): void {
     this.element.value =
