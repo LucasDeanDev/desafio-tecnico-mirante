@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -7,14 +16,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { CscEvent } from '../../models';
-import { mockCscEvents } from '../../mocks/csc-event.mock';
-
-type EventSearchField = 'id' | 'code' | 'description';
+import { CscEventSearchField, CscEventService } from '../../services';
 
 @Component({
   selector: 'app-event-search-dialog',
   standalone: true,
   imports: [
+    DatePipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatDialogModule,
@@ -29,9 +37,11 @@ type EventSearchField = 'id' | 'code' | 'description';
 })
 export class EventSearchDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<EventSearchDialogComponent, CscEvent>);
+  private readonly cscEventService = inject(CscEventService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly searchValue = new FormControl('', { nonNullable: true });
-  readonly searchField = signal<EventSearchField>('id');
+  readonly searchField = signal<CscEventSearchField>('id');
   readonly results = signal<CscEvent[]>([]);
   readonly selectedEventId = signal<number | null>(null);
   readonly currentPage = signal(0);
@@ -48,29 +58,18 @@ export class EventSearchDialogComponent {
   );
 
   search(): void {
-    const query = this.searchValue.value.trim().toLocaleLowerCase('pt-BR');
     const field = this.searchField();
 
-    this.results.set(
-      mockCscEvents.filter((event) =>
-        String(event[field]).toLocaleLowerCase('pt-BR').includes(query),
-      ),
-    );
     this.selectedEventId.set(null);
     this.currentPage.set(0);
+    this.cscEventService
+      .search(field, this.searchValue.value)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((results) => this.results.set(results));
   }
 
   selectEvent(event: CscEvent): void {
     this.selectedEventId.set(event.id);
-  }
-
-  formatEventDate(value?: string): string {
-    if (!value) {
-      return '-';
-    }
-
-    const [year, month, day] = value.split('-').map(Number);
-    return new Intl.DateTimeFormat('pt-BR').format(new Date(year, month - 1, day));
   }
 
   previousPage(): void {

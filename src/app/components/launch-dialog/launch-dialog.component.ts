@@ -79,10 +79,6 @@ export class LaunchDialogComponent {
   readonly historyOptions = launchHistoryOptions;
   readonly paSelectOptions = paOptions;
   readonly accountSuggestions = signal<CheckingAccount[]>([]);
-  private readonly currencyFormatter = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
   readonly launches = signal<Launch[]>(this.data.initialLaunches.map((launch) => ({ ...launch })));
   readonly selectedLaunchId = signal<number | null>(null);
   readonly editingLaunchId = signal<number | null>(null);
@@ -457,19 +453,6 @@ export class LaunchDialogComponent {
       case 'Cancelled':
         return 'Cancelado';
     }
-  }
-
-  formatAmount(amount: number): string {
-    return this.currencyFormatter.format(amount);
-  }
-
-  formatEventDate(value?: string): string {
-    if (!value) {
-      return '-';
-    }
-
-    const [year, month, day] = value.split('-').map(Number);
-    return new Intl.DateTimeFormat('pt-BR').format(new Date(year, month - 1, day));
   }
 
   private getLaunchStatus(status: LaunchStatusLabel): LaunchStatus {

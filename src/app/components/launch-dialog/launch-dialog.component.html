@@ -352,7 +352,7 @@
                   </td>
                   <td>{{ launch.checkingAccount }}</td>
                   <td>{{ launch.accountHolder }}</td>
-                  <td>{{ formatAmount(launch.amount) }}</td>
+                  <td>{{ launch.amount | currency: 'BRL' }}</td>
                   <td>{{ launch.history }}</td>
                   <td>{{ launch.document }}</td>
                   <td>{{ launch.pa || '-' }}</td>

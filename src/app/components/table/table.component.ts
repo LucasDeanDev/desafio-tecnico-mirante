@@ -77,54 +77,15 @@ export class LotTableComponent implements OnInit, OnChanges {
     return row[key as keyof Lot];
   }
 
-  formatCellValue(value: unknown, column: TableColumn): string {
-    if (
-      value === null ||
-      value === undefined ||
-      (typeof value === 'string' && value.trim() === '')
-    ) {
-      return '-';
-    }
-
-    switch (column.type) {
-      case 'currency':
-        return typeof value === 'number' && Number.isFinite(value)
-          ? this.formatCurrency(value)
-          : '-';
-      case 'date':
-        return this.formatDate(value);
-      case 'datetime':
-        return this.formatDateTime(value);
-      case 'status':
-        return String(value);
-      default:
-        return String(value);
-    }
+  isEmptyValue(value: unknown): boolean {
+    return value === null || value === undefined || (typeof value === 'string' && !value.trim());
   }
 
-  private formatCurrency(value: number): string {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(value);
+  isFiniteNumber(value: unknown): value is number {
+    return typeof value === 'number' && Number.isFinite(value);
   }
 
-  private formatDate(value: unknown): string {
-    const date = this.parseDate(value);
-    return date ? new Intl.DateTimeFormat('pt-BR').format(date) : '-';
-  }
-
-  private formatDateTime(value: unknown): string {
-    const date = this.parseDate(value);
-    return date
-      ? new Intl.DateTimeFormat('pt-BR', {
-          dateStyle: 'short',
-          timeStyle: 'short',
-        }).format(date)
-      : '-';
-  }
-
-  private parseDate(value: unknown): Date | null {
+  parseDate(value: unknown): Date | null {
     if (value instanceof Date) {
       return Number.isNaN(value.getTime()) ? null : value;
     }

@@ -31,23 +31,38 @@
             {{ column.label }}
           </th>
           <td mat-cell *matCellDef="let element" [ngClass]="'column-' + (column.align || 'left')">
+            @let value = getCellValue(element, column.key);
             @switch (column.type) {
               @case ('currency') {
-                {{ formatCellValue(getCellValue(element, column.key), column) }}
+                @if (isFiniteNumber(value)) {
+                  {{ value | currency: 'BRL' }}
+                } @else {
+                  -
+                }
               }
               @case ('date') {
-                {{ formatCellValue(getCellValue(element, column.key), column) }}
+                @if (parseDate(value); as parsedDate) {
+                  {{ parsedDate | date: 'dd/MM/yyyy' }}
+                } @else {
+                  -
+                }
               }
               @case ('datetime') {
-                {{ formatCellValue(getCellValue(element, column.key), column) }}
+                @if (parseDate(value); as parsedDate) {
+                  {{ parsedDate | date: 'dd/MM/yyyy, HH:mm:ss' }}
+                } @else {
+                  -
+                }
               }
               @case ('status') {
-                <span [ngClass]="getStatusClass(getCellValue(element, column.key))">
-                  {{ getCellValue(element, column.key) }}
-                </span>
+                @if (isEmptyValue(value)) {
+                  -
+                } @else {
+                  <span [ngClass]="getStatusClass(value)">{{ value }}</span>
+                }
               }
               @default {
-                {{ formatCellValue(getCellValue(element, column.key), column) }}
+                {{ isEmptyValue(value) ? '-' : value }}
               }
             }
           </td>

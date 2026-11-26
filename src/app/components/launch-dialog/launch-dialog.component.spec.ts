@@ -1,4 +1,7 @@
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LOCALE_ID } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { CheckingAccountService } from '../../services/checking-account/checking-account.service';
@@ -6,6 +9,8 @@ import { mockLaunches } from '../../models';
 import { mockCheckingAccounts } from '../../mocks/checking-account.mock';
 import { mockCscEvents } from '../../mocks/csc-event.mock';
 import { LaunchDialogComponent } from './launch-dialog.component';
+
+registerLocaleData(localePt);
 
 describe('LaunchDialogComponent', () => {
   let fixture: ComponentFixture<LaunchDialogComponent>;
@@ -20,6 +25,7 @@ describe('LaunchDialogComponent', () => {
       providers: [
         { provide: MAT_DIALOG_DATA, useValue: { initialLaunches: [] } },
         { provide: MatDialogRef, useValue: dialogRef },
+        { provide: LOCALE_ID, useValue: 'pt-BR' },
       ],
     }).compileComponents();
 
@@ -82,6 +88,7 @@ describe('LaunchDialogComponent', () => {
     });
     expect(component.attachments()).toEqual([]);
     expect(fixture.nativeElement.textContent).toContain('Empresa ABC Ltda');
+    expect(fixture.nativeElement.textContent.replace(/\u00a0/g, ' ')).toContain('R$ 125,50');
   });
 
   it('should resolve the selected checking account suggestion', () => {

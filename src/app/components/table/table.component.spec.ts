@@ -1,8 +1,13 @@
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LOCALE_ID } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
 import { TableRowSelectionEvent } from '../../models';
 import { mockLots } from '../../mocks/lot.mock';
 import { LotTableComponent } from './table.component';
+
+registerLocaleData(localePt);
 
 describe('LotTableComponent', () => {
   let fixture: ComponentFixture<LotTableComponent>;
@@ -11,6 +16,7 @@ describe('LotTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LotTableComponent],
+      providers: [{ provide: LOCALE_ID, useValue: 'pt-BR' }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LotTableComponent);
@@ -38,23 +44,34 @@ describe('LotTableComponent', () => {
     expect(component.selectedRows.has(2)).toBe(true);
   });
 
-  it('should show a dash when a cell has no displayable value', () => {
-    expect(component.formatCellValue(null, { key: 'approvalUser', label: 'Usuário' })).toBe('-');
-    expect(component.formatCellValue('   ', { key: 'approvalUser', label: 'Usuário' })).toBe('-');
-    expect(
-      component.formatCellValue('invalid date', {
-        key: 'entryDate',
-        label: 'Data',
-        type: 'date',
-      }),
-    ).toBe('-');
-    expect(
-      component.formatCellValue(Number.NaN, {
-        key: 'amount',
-        label: 'Valor',
-        type: 'currency',
-      }),
-    ).toBe('-');
+  it('should render currency, dates, and empty values using Brazilian formats', () => {
+    fixture.componentRef.setInput('data', [
+      {
+        ...mockLots[0],
+        amount: 1000,
+        entryDate: '2024-01-02',
+        statusDateTime: '2024-01-02 03:04:05',
+        approvalUser: '   ',
+      },
+    ]);
+    fixture.componentRef.setInput('columns', [
+      { key: 'amount', label: 'Valor', type: 'currency' },
+      { key: 'entryDate', label: 'Data Entrada', type: 'date' },
+      { key: 'statusDateTime', label: 'Data/Hora', type: 'datetime' },
+      { key: 'approvalUser', label: 'Usuário Aprovação' },
+    ]);
+    fixture.detectChanges();
+
+    const cells = Array.from(
+      fixture.nativeElement.querySelectorAll('tbody tr:first-child td'),
+    ) as HTMLTableCellElement[];
+    const text = (cell: HTMLTableCellElement): string =>
+      cell.textContent?.trim().replace(/\u00a0/g, ' ') ?? '';
+
+    expect(text(cells[1])).toBe('R$ 1.000,00');
+    expect(text(cells[2])).toBe('02/01/2024');
+    expect(text(cells[3])).toBe('02/01/2024, 03:04:05');
+    expect(text(cells[4])).toBe('-');
   });
 
   it('should emit individual and select-all row selections', () => {
