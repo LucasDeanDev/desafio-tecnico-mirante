@@ -19,14 +19,14 @@ describe('LotService', () => {
     const filters: LotFilter = {};
     const lots = await firstValueFrom(service.search(filters));
 
-    expect(lots.length).toBe(4);
+    expect(lots.length).toBe(20);
   });
 
   it('should filter lots by status "Aberto"', async () => {
     const filters: LotFilter = { status: 'Aberto' };
     const lots = await firstValueFrom(service.search(filters));
 
-    expect(lots.length).toBe(1);
+    expect(lots.length).toBe(5);
     expect(lots[0].status).toBe('Aberto');
   });
 
@@ -34,7 +34,7 @@ describe('LotService', () => {
     const filters: LotFilter = { status: 'Enviado' };
     const lots = await firstValueFrom(service.search(filters));
 
-    expect(lots.length).toBe(1);
+    expect(lots.length).toBe(5);
     expect(lots[0].status).toBe('Enviado');
   });
 
@@ -42,15 +42,8 @@ describe('LotService', () => {
     const filters: LotFilter = { status: 'Confirmado' };
     const lots = await firstValueFrom(service.search(filters));
 
-    expect(lots.length).toBe(2);
+    expect(lots.length).toBe(10);
     expect(lots.every((lot) => lot.status === 'Confirmado')).toBe(true);
-  });
-
-  it('should return all lots when status is "Todas"', async () => {
-    const filters: LotFilter = { status: 'Todas' };
-    const lots = await firstValueFrom(service.search(filters));
-
-    expect(lots.length).toBe(4);
   });
 
   it('should filter lots by lot ID range', async () => {
@@ -66,9 +59,7 @@ describe('LotService', () => {
     const lots = await firstValueFrom(service.search(filters));
 
     expect(lots.length).toBe(2);
-    expect(
-      lots.every((lot) => lot.amount >= 4000 && lot.amount <= 6000)
-    ).toBe(true);
+    expect(lots.every((lot) => lot.amount >= 4000 && lot.amount <= 6000)).toBe(true);
   });
 
   it('should filter lots by entry date range', async () => {
@@ -80,10 +71,7 @@ describe('LotService', () => {
 
     expect(lots.length).toBe(3);
     expect(
-      lots.every(
-        (lot) =>
-          lot.entryDate >= '2024-01-15' && lot.entryDate <= '2024-01-25'
-      )
+      lots.every((lot) => lot.entryDate >= '2024-01-15' && lot.entryDate <= '2024-01-25'),
     ).toBe(true);
   });
 
@@ -91,10 +79,32 @@ describe('LotService', () => {
     const filters: LotFilter = { institution: 'Banco do Brasil' };
     const lots = await firstValueFrom(service.search(filters));
 
-    expect(lots.length).toBe(1);
-    expect(lots.every((lot) => lot.institution === 'Banco do Brasil')).toBe(
-      true
-    );
+    expect(lots.length).toBe(5);
+    expect(lots.every((lot) => lot.institution === 'Banco do Brasil')).toBe(true);
+  });
+
+  it('should filter lots by responsible institution', async () => {
+    const filters: LotFilter = { responsibleInstitution: 'Banco Central' };
+    const lots = await firstValueFrom(service.search(filters));
+
+    expect(lots.length).toBe(20);
+    expect(lots.every((lot) => lot.responsibleInstitution === 'Banco Central')).toBe(true);
+  });
+
+  it('should update lot status in the in-memory data', async () => {
+    const updatedLots = await firstValueFrom(service.updateStatus([1003], 'Enviado'));
+    const sentLots = await firstValueFrom(service.search({ status: 'Enviado' }));
+
+    expect(updatedLots[0].status).toBe('Enviado');
+    expect(sentLots.map((lot) => lot.id)).toContain(1003);
+  });
+
+  it('should remove a lot from the in-memory data', async () => {
+    await firstValueFrom(service.deleteLot(1001));
+    const lots = await firstValueFrom(service.search({}));
+
+    expect(lots.map((lot) => lot.id)).not.toContain(1001);
+    expect(lots.length).toBe(19);
   });
 
   it('should apply multiple filters together', async () => {
@@ -110,9 +120,12 @@ describe('LotService', () => {
   });
 
   it('should return lots when no lots match the filters', async () => {
-    const filters: LotFilter = { status: 'Aberto', institution: 'Banco Itaú' };
+    const filters: LotFilter = {
+      status: 'Aberto',
+      institution: 'Instituição inexistente',
+    };
     const lots = await firstValueFrom(service.search(filters));
 
-    expect(lots.length).toBe(1);
+    expect(lots.length).toBe(0);
   });
 });

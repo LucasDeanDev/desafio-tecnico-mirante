@@ -1,0 +1,132 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Outros Créditos/Débitos</h1>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Início</a></li>
+        <li aria-current="page">Outros Créditos/Débitos</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="page-content">
+    <section class="filters-section" aria-label="Filtros de pesquisa">
+      <app-filters
+        [filterRows]="filterRows"
+        title="Filtros"
+        searchButtonLabel="Pesquisar"
+        [collapsible]="true"
+        [initialExpanded]="true"
+        (search)="onFilterSearch($event)"
+        (reset)="onFilterReset()"
+      ></app-filters>
+    </section>
+
+    <section class="action-toolbar" aria-label="Ações disponíveis">
+      <div class="toolbar-buttons">
+        <button
+          mat-raised-button
+          color="primary"
+          class="button-neutral"
+          aria-label="Confirmar lotes selecionados"
+          (click)="onConfirmSelected()"
+        >
+          <mat-icon>check_circle</mat-icon>
+          Confirmar
+        </button>
+        <button
+          mat-raised-button
+          color="primary"
+          class="button-neutral"
+          aria-label="Enviar lotes selecionados"
+          (click)="onSendSelected()"
+        >
+          <mat-icon>send</mat-icon>
+          Enviar
+        </button>
+        <button
+          mat-raised-button
+          color="primary"
+          class="button-neutral"
+          aria-label="Visualizar justificativa"
+        >
+          <mat-icon>description</mat-icon>
+          Visualizar Justificativa
+        </button>
+        <button
+          mat-raised-button
+          color="accent"
+          class="button-accent"
+          aria-label="Incluir novo lote"
+        >
+          <mat-icon>add</mat-icon>
+          Incluir
+        </button>
+        <button
+          mat-raised-button
+          color="primary"
+          class="button-neutral"
+          aria-label="Alterar lote selecionado"
+          [disabled]="!hasExactlyOneSelectedLot()"
+        >
+          <mat-icon>edit</mat-icon>
+          Alterar
+        </button>
+        <button
+          mat-raised-button
+          class="button-neutral"
+          aria-label="Excluir lote selecionado"
+          [disabled]="!hasExactlyOneSelectedLot()"
+          (click)="onDeleteSelected()"
+        >
+          <mat-icon>delete</mat-icon>
+          Excluir
+        </button>
+        <button
+          mat-raised-button
+          color="primary"
+          class="button-neutral"
+          aria-label="Visualizar lote selecionado"
+          [disabled]="!hasExactlyOneSelectedLot()"
+        >
+          <mat-icon>visibility</mat-icon>
+          Visualizar
+        </button>
+      </div>
+    </section>
+
+    @if (isLoading()) {
+      <p class="search-state" role="status">Pesquisando lotes...</p>
+    }
+
+    @if (isMutating()) {
+      <p class="search-state" role="status">Atualizando lotes...</p>
+    }
+
+    @if (searchError()) {
+      <p class="search-error" role="alert">{{ searchError() }}</p>
+    }
+
+    @if (operationError()) {
+      <p class="search-error" role="alert">{{ operationError() }}</p>
+    }
+
+    @if (!isLoading() && !searchError() && tableData().length === 0) {
+      <p class="search-state" role="status">Nenhum lote encontrado.</p>
+    }
+
+    @if (!isLoading() && !searchError() && tableData().length > 0) {
+      <section class="results-section" aria-label="Resultados da pesquisa">
+        <app-table
+          [data]="tableData()"
+          [columns]="tableColumns"
+          [enableSelection]="true"
+          [enablePagination]="true"
+          [pageSize]="10"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          (rowSelectionChange)="onRowSelectionChange($event)"
+        ></app-table>
+      </section>
+    }
+  </div>
+</div>

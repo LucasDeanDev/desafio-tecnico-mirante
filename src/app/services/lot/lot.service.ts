@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
-import { Lot, LotFilter } from '../../models';
-import { mockLots } from '../../models/lot.model';
+import { delay, map } from 'rxjs/operators';
+import type { Lot, LotFilter, LotStatus } from '../../models';
+import { mockLots } from '../../mocks/lot.mock';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LotService {
+  private lots: Lot[] = mockLots.map((lot) => ({ ...lot }));
+
   /**
    * Search for lots applying the provided filters.
    *
@@ -15,8 +17,35 @@ export class LotService {
    * @returns Observable containing the filtered list of lots
    */
   search(filters: LotFilter): Observable<Lot[]> {
-    const filtered = this.applyFilters(filters);
-    return of(filtered).pipe(delay(300));
+    return of(filters).pipe(
+      delay(300),
+      map((criteria) => this.applyFilters(criteria)),
+    );
+  }
+
+  updateStatus(lotIds: number[], status: LotStatus): Observable<Lot[]> {
+    return of({ lotIds: [...lotIds], status }).pipe(
+      delay(300),
+      map(({ lotIds: ids, status: nextStatus }) => {
+        const selectedIds = new Set(ids);
+        const statusDateTime = this.getCurrentDateTime();
+
+        this.lots = this.lots.map((lot) =>
+          selectedIds.has(lot.id) ? { ...lot, status: nextStatus, statusDateTime } : lot,
+        );
+
+        return this.lots.filter((lot) => selectedIds.has(lot.id));
+      }),
+    );
+  }
+
+  deleteLot(lotId: number): Observable<void> {
+    return of(lotId).pipe(
+      delay(300),
+      map((id) => {
+        this.lots = this.lots.filter((lot) => lot.id !== id);
+      }),
+    );
   }
 
   /**
@@ -26,7 +55,7 @@ export class LotService {
    * @returns Filtered array of lots
    */
   private applyFilters(filters: LotFilter): Lot[] {
-    return mockLots.filter((lot) => {
+    return this.lots.filter((lot) => {
       // Filter by responsible institution
       if (
         filters.responsibleInstitution &&
@@ -40,12 +69,8 @@ export class LotService {
         return false;
       }
 
-      // Filter by status (exclude 'Todas' which means all)
-      if (
-        filters.status &&
-        filters.status !== 'Todas' &&
-        lot.status !== filters.status
-      ) {
+      // Status "Todas" is normalized to an absent filter by the caller.
+      if (filters.status && lot.status !== filters.status) {
         return false;
       }
 
@@ -66,20 +91,31 @@ export class LotService {
       }
 
       // Filter by entry date range
-      if (
-        filters.entryDateFrom &&
-        lot.entryDate < filters.entryDateFrom
-      ) {
+      if (filters.entryDateFrom && lot.entryDate < filters.entryDateFrom) {
         return false;
       }
-      if (
-        filters.entryDateTo &&
-        lot.entryDate > filters.entryDateTo
-      ) {
+      if (filters.entryDateTo && lot.entryDate > filters.entryDateTo) {
         return false;
       }
 
       return true;
     });
+  }
+
+  private getCurrentDateTime(): string {
+    const now = new Date();
+    return [
+      now.getFullYear(),
+      '-',
+      String(now.getMonth() + 1).padStart(2, '0'),
+      '-',
+      String(now.getDate()).padStart(2, '0'),
+      ' ',
+      String(now.getHours()).padStart(2, '0'),
+      ':',
+      String(now.getMinutes()).padStart(2, '0'),
+      ':',
+      String(now.getSeconds()).padStart(2, '0'),
+    ].join('');
   }
 }

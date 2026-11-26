@@ -1,7 +1,31 @@
+import { LotStatus } from './lot.model';
+
+export type FilterFieldValue = string | number | Date | null;
+
+export interface FilterField {
+  key: string;
+  label: string;
+  type: 'text' | 'number' | 'select' | 'date' | 'daterange';
+  placeholder?: string;
+  options?: { label: string; value: string | number }[];
+  width?: string;
+  min?: number;
+  required?: boolean;
+  mask?: 'currency-brl';
+}
+
+export interface FilterRow {
+  fields: FilterField[];
+}
+
+export interface FilterValues {
+  [key: string]: FilterFieldValue;
+}
+
 export interface LotFilter {
   responsibleInstitution?: string;
   institution?: string;
-  status?: 'Todas' | 'Aberto' | 'Enviado' | 'Confirmado';
+  status?: LotStatus;
   lotIdFrom?: number;
   lotIdTo?: number;
   amountFrom?: number;
@@ -11,7 +35,6 @@ export interface LotFilter {
 }
 
 export const lotStatusOptions = [
-  { label: 'Todas', value: 'Todas' },
   { label: 'Aberto', value: 'Aberto' },
   { label: 'Enviado', value: 'Enviado' },
   { label: 'Confirmado', value: 'Confirmado' },

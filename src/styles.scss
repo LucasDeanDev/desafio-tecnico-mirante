@@ -14,11 +14,70 @@ html {
       density: 0,
     )
   );
+
+  --mat-sys-primary: #002a33;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #f0fefa;
+  --mat-sys-on-primary-container: #002a33;
+  --mat-sys-secondary: #068076;
+  --mat-sys-on-secondary: #ffffff;
+  --mat-sys-secondary-container: #f0fefa;
+  --mat-sys-on-secondary-container: #002a33;
+  --mat-sys-on-surface: #42484a;
+  --mat-sys-on-surface-variant: #6b7280;
+  --mat-sys-outline: #9ca3af;
+  --mat-sys-outline-variant: #d1d5db;
+  --mat-sys-surface-dim: #f3f4f6;
+  --mat-sys-surface-bright: #ffffff;
+  --lot-status-open-background: #fff3cd;
+  --lot-status-open-text: #856404;
+  --lot-status-sent-background: #d1ecf1;
+  --lot-status-sent-text: #0c5460;
+  --lot-status-confirmed-background: #d4edda;
+  --lot-status-confirmed-text: #155724;
+}
+
+.mat-mdc-raised-button.button-accent {
+  @include mat.button-overrides(
+    (
+      protected-container-color: #068076,
+      protected-label-text-color: #ffffff,
+      protected-state-layer-color: #ffffff,
+    )
+  );
+}
+
+.mat-mdc-raised-button.button-neutral {
+  @include mat.button-overrides(
+    (
+      protected-container-color: #f3f4f6,
+      protected-label-text-color: #42484a,
+      protected-state-layer-color: #002a33,
+    )
+  );
+}
+
+.mat-mdc-outlined-button.button-neutral-outline {
+  @include mat.button-overrides(
+    (
+      outlined-label-text-color: #6b7280,
+      outlined-outline-color: #d1d5db,
+      outlined-state-layer-color: #6b7280,
+    )
+  );
+}
+
+mat-paginator.lot-table-paginator {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--mat-sys-surface-bright);
+  border-top: 1px solid var(--mat-sys-outline-variant);
 }
 
 body {
   color-scheme: light;
-  background-color: var(--mat-sys-surface);
+  background-color: #ffffff;
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
 

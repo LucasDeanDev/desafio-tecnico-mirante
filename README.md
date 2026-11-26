@@ -1,59 +1,52 @@
-# DesafioTecnicoMirante
+# Desafio Prático Angular — Mirante
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.9.
+Aplicação front-end para a tela de consulta de lotes do módulo contábil
+“Outros Créditos/Débitos”. Os dados são simulados em memória; não há back-end.
 
-## Development server
+## Requisitos
 
-To start a local development server, run:
+- Node.js e npm
+- Angular CLI 22.0.9
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Instalação e execução
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Abra `http://localhost:4200/` no navegador.
+
+## Funcionalidades implementadas
+
+- Filtros reativos por instituição responsável, instituição, situação, faixa de
+  ID, valor e data de entrada.
+- Validação de faixas e valores não negativos.
+- Pesquisa assíncrona usando o serviço mock de lotes.
+- Tabela com valores e datas formatados para pt-BR, seleção por linha e seleção
+  de todos os lotes, e paginação.
+- Ações de confirmar, enviar e excluir; Alterar, Excluir e Visualizar ficam
+  habilitadas somente com exatamente um lote selecionado.
+
+## Decisões técnicas
+
+- Componentes standalone e sintaxe de control flow do Angular.
+- Reactive Forms para os filtros, com validação nativa e validação customizada
+  para conferir as faixas.
+- Tipos compartilhados de filtros e tabela organizados em `src/app/models`.
+- `LotService` simula a API com Observables e atraso; os dados não persistem
+  depois que a aplicação é recarregada.
+- O escopo implementado é a tela de consulta de lotes. O modal de inclusão de
+  lançamento descrito como Tela 2 não está incluído.
+
+## Testes
 
 ```bash
-ng generate --help
+npm test -- --watch=false
 ```
 
-## Building
-
-To build the project run:
+## Build de produção
 
 ```bash
-ng build
+npm run build
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

@@ -1,0 +1,135 @@
+.table-container {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  background-color: var(--mat-sys-surface-bright);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 4px;
+}
+
+.table-wrapper {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.generic-table {
+  width: 100%;
+  min-width: 1280px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    white-space: nowrap;
+  }
+
+  th {
+    background-color: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  td {
+    background-color: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-surface);
+    font-size: 14px;
+  }
+
+  .column-left {
+    text-align: left;
+  }
+
+  .column-center {
+    text-align: center;
+  }
+
+  .column-right {
+    text-align: right;
+  }
+
+  .select-column {
+    width: 48px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:hover td {
+    background-color: #e5f5f0;
+  }
+
+  tr.selected-row td {
+    background-color: #d9efea;
+  }
+
+  tr.selected-row td.select-column {
+    box-shadow: inset 3px 0 var(--mat-sys-secondary);
+  }
+
+  th:focus-within,
+  td:focus-within {
+    outline: 2px solid var(--mat-sys-secondary);
+    outline-offset: -2px;
+  }
+}
+
+.page-indicator {
+  margin: 0;
+  padding: 8px 16px 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 12px;
+  text-align: right;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-badge--aberto {
+  background-color: var(--lot-status-open-background);
+  color: var(--lot-status-open-text);
+}
+
+.status-badge--enviado {
+  background-color: var(--lot-status-sent-background);
+  color: var(--lot-status-sent-text);
+}
+
+.status-badge--confirmado {
+  background-color: var(--lot-status-confirmed-background);
+  color: var(--lot-status-confirmed-text);
+}
+
+@media (max-width: 1024px) {
+  .generic-table {
+    th,
+    td {
+      padding-inline: 12px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .generic-table {
+    th,
+    td {
+      padding: 10px;
+    }
+  }
+}
